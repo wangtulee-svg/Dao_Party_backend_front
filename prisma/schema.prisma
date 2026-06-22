@@ -1,0 +1,246 @@
+datasource db {
+  provider = "postgresql" // ຫຼື "mysql", "sqlite" ຂຶ້ນກັບລະບົບຖານຂໍ້ມູນທີ່ເຈົ້າໃຊ້
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 1. ຜູ້ສະໜອງ (Supplier)
+model Supplier {
+  id_pk        String        @id @map("ລະຫັດ_PK")
+  name         String        @map("ຊື່")
+  surname      String        @map("ນາມສະກຸນ")
+  gender       String        @map("ເພດ")
+  tel          String        @map("ເບີໂທ")
+  address      String        @map("ລະອຽດທີ່ຢູ່")
+  image        String?       @map("ຮູບພາບ")
+  email        String?       @map("ອີເມວ")
+  password     String        @map("ລະຫັດຜ່ານ")
+  status       String        @map("ສະຖານະ")
+  
+  // Relationships
+  purchaseOrders PurchaseOrder[]
+
+  @@map("ຜູ້ສະໜອງ")
+}
+
+// 2. ພະນັກງານ (Employee)
+model Employee {
+  id_pk        String        @id @map("ລະຫັດ_PK")
+  name         String        @map("ຊື່")
+  surname      String        @map("ນາມສະກຸນ")
+  gender       String        @map("ເພດ")
+  tel        String        @map("ເບີໂທ")
+  address      String        @map("ລະອຽດທີ່ຢູ່")
+  image        String?       @map("ຮູບພາບ")
+  email        String?       @map("ອີເມວ")
+  password     String        @map("ລະຫັດຜ່ານ")
+  birthDate    DateTime      @map("ວດປ ເກີດ")
+  status       String        @map("ສະຖານະ")
+  positionId   String        @map("ລະຫັດສິດທິ_FK")
+
+  // Relationships
+  position       Position        @relation(fields: [positionId], references: [id_pk])
+  purchaseOrders PurchaseOrder[]
+  orders         Order[]
+
+  @@map("ພະນັກງານ")
+}
+
+// 3. ສິດທິ (Position/Role)
+model Position {
+  id_pk   String   @id @map("ID_PK")
+  name    String   @map("name")
+  meaning String   @map("meaning")
+
+  // Relationships
+  employees Employee[]
+
+  @@map("ສິດທິ")
+}
+
+// 4. ລູກຄ້າ (Customer)
+model Customer {
+  id_pk   String   @id @map("ລະຫັດ_PK")
+  name    String   @map("ຊື່")
+  surname String   @map("ນາມສະກຸນ")
+  gender  String   @map("ເພດ")
+  tel     String   @map("ເບີໂທ")
+  address String   @map("ລະອຽດທີ່ຢູ່")
+  image   String?  @map("ຮູບພາບ")
+  email   String?  @map("ອີເມວ")
+  password String   @map("ລະຫັດຜ່ານ")
+  status  String   @map("ສະຖານະ")
+
+  // Relationships
+  orders Order[]
+
+  @@map("ລູກຄ້າ")
+}
+
+// 5. ສັ່ງຊື້ສິນຄ້າ (Purchase Order)
+model PurchaseOrder {
+  id_pk        String   @id @map("ລະຫັດ_PK")
+  orderDate    DateTime @map("ວດປ ຊື້")
+  totalPrice   Float    @map("ລວມເປັນເງິນ")
+  description  String?  @map("ລາຍລະອຽດ")
+  status       String   @map("ສະຖານະ")
+  supplierId   String   @map("ລະຫັດຜູ້ສະໜອງ_FK")
+  employeeId   String   @map("ລະຫັດພະນັກງານ_FK")
+
+  // Relationships
+  supplier            Supplier              @relation(fields: [supplierId], references: [id_pk])
+  employee            Employee              @relation(fields: [employeeId], references: [id_pk])
+  purchaseOrderDetails PurchaseOrderDetail[]
+
+  @@map("ສັ່ງຊື້ສິນຄ້າ")
+}
+
+// 6. ລາຍລະອຽດການສັ່ງຊື້ສິນຄ້າ (Purchase Order Detail - Junction Table M:N)
+model PurchaseOrderDetail {
+  id_pk           String   @id @map("ລະຫັດ_PK")
+  quantity        Int      @map("ຈໍານວນ")
+  price           Float    @map("ເປັນເງິນ")
+  purchaseOrderId String   @map("ລະຫັດສັ່ງຊື້_FK")
+  productId       String   @map("ລະຫັດສິນຄ້າ_FK")
+
+  // Relationships
+  purchaseOrder PurchaseOrder @relation(fields: [purchaseOrderId], references: [id_pk], map: "fk_purchase_order_detail_purchase_order")
+  product       Product       @relation(fields: [productId], references: [id_pk], map: "fk_purchase_order_detail_product")
+
+  @@map("ລາຍລະອຽດການສັ່ງຊື້ສິນຄ້າ")
+}
+
+// 7. ສິນຄ້າ (Product)
+model Product {
+  id_pk          String   @id @map("ລະຫັດ_PK")
+  name           String   @map("ຊື່")
+  quantity       Int      @map("ຈໍານວນ")
+  importDate     DateTime @map("ວດປ ນໍາເຂົ້າ")
+  price          Float    @map("ລາຄາຊື້")
+  status         String   @map("ສະຖານະ")
+  description    String?  @map("ລາຍລະອຽດ")
+  image          String?  @map("ຮູບພາບ")
+  productTypeId  String   @map("ລະຫັດປະເພດສິນຄ້າ_FK")
+
+  // Relationships
+  productType          ProductType           @relation(fields: [productTypeId], references: [id_pk])
+  purchaseOrderDetails PurchaseOrderDetail[]
+
+  @@map("ສິນຄ້າ")
+}
+
+// 8. ປະເພດສິນຄ້າ (Product Type)
+model ProductType {
+  id_pk String @id @map("ລະຫັດ_PK")
+  name  String @map("ຊື່")
+
+  // Relationships
+  products Product[]
+
+  @@map("ປະເພດສິນຄ້າ")
+}
+
+// 9. ມັ່ງຈອງ / ອໍເດີ (Order / Booking)
+model Order {
+  id_pk            String   @id @map("ລະຫັດ_PK")
+  orderDate        DateTime @map("ວດປ ຈອງ")
+  totalPrice       Float    @map("ລວມເປັນເງິນ")
+  status           String   @map("ສະຖານະ")
+  paymentReceipt   String?  @map("ຮູບບິນຊຳລະ")
+  foodQuantity     Int      @map("ຈຳນວນລາຍການອາຫານ")
+  number_of_guests    Int      @map("ຈຳນວນຄົນ")
+  customerId       String   @map("ລະຫັດລູກຄ້າ_FK")
+  employeeId       String   @map("ລະຫັດພະນັກງານ_FK")
+
+  // Relationships
+  customer         Customer          @relation(fields: [customerId], references: [id_pk])
+  employee         Employee          @relation(fields: [employeeId], references: [id_pk])
+  orderFoodDetails OrderFoodDetail[]
+  orderTableDetails OrderTableDetail[]
+
+  @@map("ສັ່ງຈອງ")
+}
+
+// 10. ລາຍລະອຽດສັ່ງຈອງອາຫານ (Order Food Detail - Junction Table M:N)
+model OrderFoodDetail {
+  id_pk      String   @id @map("ລະຫັດ_PK")
+  name       String   @map("ຊື່")
+  quantity   Int      @map("ຈຳນວນ")
+  price      Float    @map("ລາຄາ")
+  orderId    String   @map("ລະຫັດສັ່ງຈອງ_FK")
+  foodId     String   @map("ລະຫັດອາຫານ_FK")
+
+  // Relationships
+  order   Order   @relation(fields: [orderId], references: [id_pk], map: "fk_order_food_detail_order")
+  food    Food    @relation(fields: [foodId], references: [id_pk], map: "fk_order_food_detail_food")
+
+  @@map("ລາຍລະອຽດສັ່ງຈອງອາຫານ")
+}
+
+// 11. ອາຫານ (Food)
+model Food {
+  id_pk      String   @id @map("ລະຫັດ_PK")
+  name       String   @map("ຊື່")
+  price      Float    @map("ລາຄາ")
+  image      String?  @map("ຮູບພາບ")
+  status     String   @map("ສະຖານະ")
+  foodTypeId String   @map("ລະຫັດປະເພດອາຫານ_FK")
+
+  // Relationships
+  foodType         FoodType          @relation(fields: [foodTypeId], references: [id_pk])
+  orderFoodDetails OrderFoodDetail[]
+
+  @@map("ອາຫານ")
+}
+
+// 12. ປະເພດອາຫານ (Food Type)
+model FoodType {
+  id_pk String @id @map("ລະຫັດ_PK")
+  name  String @map("ຊື່")
+
+  // Relationships
+  foods Food[]
+
+  @@map("ປະເພດອາຫານ")
+}
+
+// 13. ໂຕະ (Table)
+model Table {
+  id_pk       String   @id @map("ລະຫັດ_PK")
+  quantity    Int      @map("ຈໍານວນທີ່ນັ່ງ")
+  status      Int      @map("ສະຖານະ") // 1 ຫວ່າງ, 2 ບໍ່ຫວ່າງ
+  zoneId      String   @map("ລະຫັດໂຊນ_FK")
+
+  // Relationships
+  zone              Zone               @relation(fields: [zoneId], references: [id_pk])
+  orderTableDetails OrderTableDetail[]
+
+  @@map("ໂຕະ")
+}
+
+// 14. ໂຊນ (Zone)
+model Zone {
+  id_pk String @id @map("ລະຫັດ_PK")
+  name  String @map("ຊື່")
+
+  // Relationships
+  tables Table[]
+
+  @@map("ໂຊນ")
+}
+
+// 15. ລາຍລະອຽດສັ່ງຈອງໂຕະ (Order Table Detail - Junction Table M:N)
+model OrderTableDetail {
+  id_pk   String @id @map("ລະຫັດ_PK")
+  orderId String @map("ລະຫັດສັ່ງຈອງ_FK")
+  tableId String @map("ລະຫັດໂຕະ_FK")
+
+  // Relationships
+  order Order @relation(fields: [orderId], references: [id_pk], map: "fk_order_table_detail_order")
+  table Table @relation(fields: [tableId], references: [id_pk], map: "fk_order_table_detail_table")
+
+  @@map("ລາຍລະອຽດສັ່ງຈອງໂຕະ")
+}

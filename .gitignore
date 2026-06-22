@@ -1,0 +1,45 @@
+# Dependencies
+node_modules/
+
+# Environment variables (ສຳຄັນຫຼາຍ!)
+.env
+.env.local
+.env.*.local
+
+# Uploaded files
+uploads/
+upload/
+
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Build files
+dist/
+build/
+*.tsbuildinfo
+
+# Coverage
+coverage/
+.nyc_output/
+
+# Misc
+*.pem
+*.key
+*.crt
+/generated/prisma

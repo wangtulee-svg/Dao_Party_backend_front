@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Party Restaurant - ລະບົບຈັດການຮ້ານອາຫານ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans Lao', 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .auth-container { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .auth-card { background: white; border-radius: 20px; padding: 40px; width: 500px; max-width: 90%; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .auth-card h2 { text-align: center; margin-bottom: 10px; color: #333; font-weight: 700; }
+        .auth-card .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .auth-tabs { display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 2px solid #eee; }
+        .auth-tab { flex: 1; text-align: center; padding: 12px; cursor: pointer; font-weight: 600; color: #666; transition: all 0.3s; }
+        .auth-tab.active { color: #667eea; border-bottom: 2px solid #667eea; margin-bottom: -2px; }
+        .auth-form { display: none; }
+        .auth-form.active { display: block; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; color: #555; font-weight: 500; }
+        .input-group input, .input-group select { width: 100%; padding: 12px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 16px; font-family: 'Noto Sans Lao', sans-serif; transition: all 0.3s; }
+        .input-group input:focus, .input-group select:focus { outline: none; border-color: #667eea; }
+        .input-group input:read-only { background: #f5f5f5; cursor: not-allowed; }
+        .btn { width: 100%; padding: 12px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; transition: transform 0.2s; font-family: 'Noto Sans Lao', sans-serif; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-danger { background: linear-gradient(135deg, #f56565 0%, #c53030 100%); }
+        .btn-success { background: linear-gradient(135deg, #48bb78 0%, #276749 100%); }
+        .error { color: #e53e3e; text-align: center; margin-top: 15px; padding: 10px; background: #fed7d7; border-radius: 8px; }
+        .success { color: #38a169; text-align: center; margin-top: 15px; padding: 10px; background: #c6f6d5; border-radius: 8px; }
+        .dashboard { display: none; }
+        .navbar { background: white; border-radius: 15px; padding: 15px 25px; margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .logo { font-size: 24px; font-weight: bold; color: #667eea; }
+        .user-info { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .user-badge { display: flex; align-items: center; gap: 10px; background: #f7f7f7; padding: 8px 15px; border-radius: 30px; }
+        .role-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+        .role-admin { background: #e53e3e; color: white; }
+        .role-customer { background: #48bb78; color: white; }
+        .nav-menu {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            padding: 10px 5px 15px 5px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .nav-menu::-webkit-scrollbar { display: none; width: 0; height: 0; }
+        .nav-btn {
+            padding: 10px 24px;
+            background: linear-gradient(135deg, #f7f7f7 0%, #e8e8e8 100%);
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Noto Sans Lao', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        .nav-btn:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 15px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card i { font-size: 35px; color: #667eea; margin-bottom: 10px; }
+        .stat-card .number { font-size: 30px; font-weight: bold; color: #333; }
+        .stat-card .label { color: #666; font-size: 14px; }
+        .content-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .content-card h3 { margin-bottom: 20px; color: #333; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px; font-weight: 600; }
+        .add-btn { padding: 10px 20px; background: #48bb78; color: white; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: 'Noto Sans Lao', sans-serif; }
+        .search-bar { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .search-bar input { flex: 1; padding: 10px 15px; border: 1px solid #ddd; border-radius: 8px; font-family: 'Noto Sans Lao', sans-serif; }
+        .search-bar button { padding: 10px 20px; background: #e53e3e; color: white; border: none; border-radius: 8px; cursor: pointer; font-family: 'Noto Sans Lao', sans-serif; }
+        .table-wrapper { overflow-x: auto; border-radius: 10px; max-height: 500px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 800px; }
+        th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background: #f8f9fa; font-weight: 600; position: sticky; top: 0; z-index: 10; }
+        .small-btn { padding: 5px 10px; margin: 2px; border: none; border-radius: 5px; cursor: pointer; font-family: 'Noto Sans Lao', sans-serif; }
+        .edit-btn { background: #4299e1; color: white; }
+        .delete-btn { background: #e53e3e; color: white; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-content { background: white; border-radius: 20px; padding: 30px; width: 600px; max-width: 90%; max-height: 85vh; overflow-y: auto; }
+        .modal-content h3 { margin-bottom: 20px; font-weight: 600; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 20px; }
+        .loading { text-align: center; padding: 40px; color: #666; }
+        .image-preview { width: 50px; height: 50px; border-radius: 8px; object-fit: cover; background: #f0f0f0; }
+        .image-upload { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .image-upload input[type="file"] { flex: 1; padding: 8px; }
+        .image-upload button { padding: 8px 15px; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .current-image { margin-top: 5px; font-size: 12px; color: #666; display: flex; align-items: center; gap: 10px; }
+        .current-image img { width: 40px; height: 40px; border-radius: 5px; object-fit: cover; }
+        @media (max-width: 768px) { 
+            .navbar { flex-direction: column; } 
+            th, td { font-size: 11px; padding: 6px; }
+            .nav-menu { width: 100%; overflow-x: auto; overflow-y: hidden; padding-bottom: 10px; }
+            .nav-btn { padding: 8px 16px; font-size: 12px; flex-shrink: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="authSection" class="auth-container">
+        <div class="auth-card">
+            <h2>🏪 ຮ້ານອາຫານ ປາຕີ້</h2>
+            <p class="subtitle">ລະບົບຈັດການຮ້ານອາຫານ</p>
+            <div class="auth-tabs">
+                <div class="auth-tab active" onclick="switchTab('login')">ເຂົ້າສູ່ລະບົບ</div>
+                <div class="auth-tab" onclick="switchTab('register')">ສະໝັກສະມາຊິກ</div>
+            </div>
+            <div id="loginForm" class="auth-form active">
+                <div class="input-group"><label><i class="fas fa-envelope"></i> ອີເມວ</label><input type="email" id="loginEmail" placeholder="ປ້ອນອີເມວ"></div>
+                <div class="input-group"><label><i class="fas fa-lock"></i> ລະຫັດຜ່ານ</label><input type="password" id="loginPassword" placeholder="ປ້ອນລະຫັດຜ່ານ"></div>
+                <div class="input-group"><label><i class="fas fa-user-tag"></i> ປະເພດຜູ້ໃຊ້</label>
+                    <select id="loginType"><option value="customer">🍽️ ລູກຄ້າ</option><option value="employee">👨‍💼 ພະນັກງານ</option></select>
+                </div>
+                <button class="btn" onclick="login()"><i class="fas fa-sign-in-alt"></i> ເຂົ້າສູ່ລະບົບ</button>
+                <div id="loginMessage"></div>
+            </div>
+            <div id="registerForm" class="auth-form">
+                <div class="input-group"><label><i class="fas fa-id-card"></i> ລະຫັດຜູ້ໃຊ້</label><input type="text" id="regId" placeholder="ປ້ອນລະຫັດ (ຕົວຢ່າງ: CUS001)"></div>
+                <div class="input-group"><label><i class="fas fa-user"></i> ຊື່</label><input type="text" id="regName" placeholder="ປ້ອນຊື່"></div>
+                <div class="input-group"><label><i class="fas fa-user"></i> ນາມສະກຸນ</label><input type="text" id="regSurname" placeholder="ປ້ອນນາມສະກຸນ"></div>
+                <div class="input-group"><label><i class="fas fa-venus-mars"></i> ເພດ</label>
+                    <select id="regGender"><option value="ຊາຍ">ຊາຍ</option><option value="ຍິງ">ຍິງ</option><option value="ອື່ນໆ">ອື່ນໆ</option></select>
+                </div>
+                <div class="input-group"><label><i class="fas fa-phone"></i> ເບີໂທ</label><input type="tel" id="regTel" placeholder="ປ້ອນເບີໂທ"></div>
+                <div class="input-group"><label><i class="fas fa-map-marker-alt"></i> ທີ່ຢູ່</label><input type="text" id="regAddress" placeholder="ປ້ອນທີ່ຢູ່"></div>
+                <div class="input-group"><label><i class="fas fa-image"></i> ຮູບພາບ</label>
+                    <div class="image-upload">
+                        <input type="file" id="regImage" accept="image/jpeg,image/png,image/jpg,image/gif">
+                        <button type="button" onclick="uploadRegisterImage()">ອັບໂຫຼດຮູບ</button>
+                    </div>
+                    <input type="hidden" id="regImageName">
+                    <div id="regImagePreview" class="current-image"></div>
+                </div>
+                <div class="input-group"><label><i class="fas fa-envelope"></i> ອີເມວ</label><input type="email" id="regEmail" placeholder="ປ້ອນອີເມວ"></div>
+                <div class="input-group"><label><i class="fas fa-lock"></i> ລະຫັດຜ່ານ</label><input type="password" id="regPassword" placeholder="ປ້ອນລະຫັດຜ່ານ"></div>
+                <div class="input-group"><label><i class="fas fa-lock"></i> ຢືນຢັນລະຫັດຜ່ານ</label><input type="password" id="regConfirmPassword" placeholder="ປ້ອນລະຫັດຜ່ານອີກຄັ້ງ"></div>
+                <button class="btn btn-success" onclick="register()"><i class="fas fa-user-plus"></i> ສະໝັກສະມາຊິກ</button>
+                <div id="registerMessage"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="dashboardSection" class="dashboard">
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">🏪 ຮ້ານອາຫານ ປາຕີ້</div>
+                <div class="user-info">
+                    <div class="user-badge"><i class="fas fa-user-circle"></i><span id="userName"></span><span id="userRoleBadge"></span></div>
+                    <button class="btn-danger btn" style="width: auto; padding: 8px 20px;" onclick="logout()"><i class="fas fa-sign-out-alt"></i> ອອກຈາກລະບົບ</button>
+                </div>
+            </div>
+            <div class="navbar" style="margin-top: 0;"><div class="nav-menu" id="navMenu"></div></div>
+            <div class="stats-grid" id="statsGrid"></div>
+            <div class="content-card">
+                <h3 id="contentTitle"><i class="fas fa-utensils"></i> ລາຍການອາຫານ</h3>
+                <div class="search-bar"><input type="text" id="searchInput" placeholder="🔍 ຄົ້ນຫາ..."><button onclick="exportToPDF()"><i class="fas fa-file-pdf"></i> ສ້າງລາຍງານ PDF</button></div>
+                <div id="contentBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal"><div class="modal-content"><h3 id="modalTitle">ເພີ່ມຂໍ້ມູນ</h3><div id="modalFields"></div><div class="modal-buttons"><button class="btn btn-success" onclick="saveItem()">💾 ບັນທຶກ</button><button class="btn-danger btn" onclick="closeModal()">❌ ຍົກເລີກ</button></div></div></div>
+
+    <script>
+        let token = null, currentUser = null, currentPage = 'foods', editingItem = null, currentFields = [];
+        const apiEndpoints = {
+            'foods': '/api/foods', 'products': '/api/products', 'orders': '/api/orders',
+            'customers': '/api/customers', 'employees': '/api/employees', 'suppliers': '/api/suppliers',
+            'zones': '/api/zones', 'tables': '/api/tables', 'product-types': '/api/product-types',
+            'food-types': '/api/food-types', 'positions': '/api/positions',
+            'purchase-orders': '/api/purchase-orders', 'purchase-order-details': '/api/purchase-order-details',
+            'order-food-details': '/api/order-food-details', 'order-table-details': '/api/order-table-details'
+        };
+
+        // ຟັງຊັນດຶງ ID ຕໍ່ໄປ
+        async function fetchNextId(page) {
+            try {
+                const response = await fetch(`/api/${page}/next-id`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                return data.nextId;
+            } catch (error) {
+                console.error('Error fetching next ID:', error);
+                return null;
+            }
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            if (tab === 'login') {
+                document.querySelector('.auth-tab:first-child').classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+            } else {
+                document.querySelector('.auth-tab:last-child').classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+            }
+        }
+
+        async function uploadRegisterImage() {
+            const file = document.getElementById('regImage').files[0];
+            if (!file) { alert('ກະລຸນາເລືອກຮູບພາບກ່ອນ'); return; }
+            const formData = new FormData();
+            formData.append('image', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('token') || ''}` }, body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('regImageName').value = data.filename;
+                    document.getElementById('regImagePreview').innerHTML = `<img src="/uploads/${data.filename}" onerror="this.style.display='none'"> <span style="color:green">✅ ອັບໂຫຼດສຳເລັດ: ${data.filename}</span>`;
+                    alert('ອັບໂຫຼດຮູບສຳເລັດ');
+                } else alert('ອັບໂຫຼດບໍ່ສຳເລັດ');
+            } catch(e) { alert('ອັບໂຫຼດບໍ່ສຳເລັດ: ' + e.message); }
+        }
+
+        async function register() {
+            const id_pk = document.getElementById('regId').value;
+            const name = document.getElementById('regName').value;
+            const surname = document.getElementById('regSurname').value;
+            const gender = document.getElementById('regGender').value;
+            const tel = document.getElementById('regTel').value;
+            const address = document.getElementById('regAddress').value;
+            const image = document.getElementById('regImageName').value;
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const msgDiv = document.getElementById('registerMessage');
+            
+            if (!id_pk || !name || !surname || !tel || !address || !email || !password) {
+                msgDiv.innerHTML = '<div class="error">ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ</div>';
+                return;
+            }
+            if (!image) {
+                msgDiv.innerHTML = '<div class="error">ກະລຸນາອັບໂຫຼດຮູບພາບ</div>';
+                return;
+            }
+            if (password !== confirmPassword) {
+                msgDiv.innerHTML = '<div class="error">ລະຫັດຜ່ານບໍ່ກົງກັນ</div>';
+                return;
+            }
+            try {
+                const res = await fetch('/api/auth/register/customer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_pk, name, surname, gender, tel, address, image, email, password, status: 'active' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    msgDiv.innerHTML = '<div class="success">✅ ສະໝັກສະມາຊິກສຳເລັດ! ກະລຸນາເຂົ້າສູ່ລະບົບ</div>';
+                    setTimeout(() => switchTab('login'), 2000);
+                } else {
+                    msgDiv.innerHTML = `<div class="error">${data.error}</div>`;
+                }
+            } catch(e) { msgDiv.innerHTML = `<div class="error">ເກີດຂໍ້ຜິດພາດ: ${e.message}</div>`; }
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const type = document.getElementById('loginType').value;
+            const msgDiv = document.getElementById('loginMessage');
+            if (!email || !password) { msgDiv.innerHTML = '<div class="error">ກະລຸນາປ້ອນອີເມວ ແລະ ລະຫັດຜ່ານ</div>'; return; }
+            try {
+                const res = await fetch(`/api/auth/login/${type}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+                const data = await res.json();
+                if (data.success) {
+                    token = data.token; currentUser = data.user;
+                    localStorage.setItem('token', token); localStorage.setItem('user', JSON.stringify(currentUser));
+                    showDashboard();
+                } else { msgDiv.innerHTML = `<div class="error">${data.error}</div>`; }
+            } catch(e) { msgDiv.innerHTML = `<div class="error">ເກີດຂໍ້ຜິດພາດ: ${e.message}</div>`; }
+        }
+
+        function getRoleClass(r) { const map = { 'admin': 'role-admin', 'customer': 'role-customer' }; return map[r] || 'role-customer'; }
+        function getRoleName(r) { const map = { 'admin': 'ຜູ້ບໍລິຫານ', 'customer': 'ລູກຄ້າ' }; return map[r] || r; }
+
+        function showDashboard() {
+            document.getElementById('authSection').style.display = 'none';
+            document.getElementById('dashboardSection').style.display = 'block';
+            document.getElementById('userName').innerHTML = `${currentUser.name} ${currentUser.surname}`;
+            document.getElementById('userRoleBadge').innerHTML = `<span class="role-badge ${getRoleClass(currentUser.role)}">${getRoleName(currentUser.role)}</span>`;
+            renderNavMenu(); loadStats(); loadContent('foods');
+        }
+
+        function renderNavMenu() {
+            const navMenu = document.getElementById('navMenu');
+            const isAdmin = currentUser.role === 'admin';
+            const menuItems = [
+                { id: 'foods', icon: 'fa-utensils', label: '🍽️ ອາຫານ', show: true },
+                { id: 'products', icon: 'fa-box', label: '📦 ສິນຄ້າ', show: true },
+                { id: 'orders', icon: 'fa-shopping-cart', label: '🛒 ສັ່ງຈອງ', show: true },
+                { id: 'customers', icon: 'fa-users', label: '👥 ລູກຄ້າ', show: isAdmin },
+                { id: 'employees', icon: 'fa-user-tie', label: '👨‍💼 ພະນັກງານ', show: isAdmin },
+                { id: 'suppliers', icon: 'fa-truck', label: '🚚 ຜູ້ສະໜອງ', show: isAdmin },
+                { id: 'zones', icon: 'fa-map', label: '🗺️ ໂຊນ', show: isAdmin },
+                { id: 'tables', icon: 'fa-chair', label: '🪑 ໂຕະ', show: isAdmin },
+                { id: 'product-types', icon: 'fa-tags', label: '🏷️ ປະເພດສິນຄ້າ', show: isAdmin },
+                { id: 'food-types', icon: 'fa-utensil-spoon', label: '🍲 ປະເພດອາຫານ', show: isAdmin },
+                { id: 'positions', icon: 'fa-user-shield', label: '🛡️ ສິດທິ', show: isAdmin },
+                { id: 'purchase-orders', icon: 'fa-file-invoice', label: '📄 ສັ່ງຊື້', show: isAdmin },
+                { id: 'purchase-order-details', icon: 'fa-list', label: '📋 ລາຍລະອຽດສັ່ງຊື້', show: isAdmin },
+                { id: 'order-food-details', icon: 'fa-receipt', label: '🧾 ລາຍລະອຽດອາຫານ', show: isAdmin },
+                { id: 'order-table-details', icon: 'fa-border-all', label: '📐 ລາຍລະອຽດໂຕະ', show: isAdmin }
+            ];
+            navMenu.innerHTML = menuItems.filter(m => m.show).map(item => `<button class="nav-btn ${currentPage === item.id ? 'active' : ''}" onclick="loadContent('${item.id}')"><i class="fas ${item.icon}"></i> ${item.label}</button>`).join('');
+        }
+
+        async function loadStats() {
+            try {
+                const [foods, products, customers] = await Promise.all([
+                    fetch('/api/foods', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()),
+                    fetch('/api/products', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json()),
+                    fetch('/api/customers', { headers: { 'Authorization': `Bearer ${token}` } }).then(r => r.json())
+                ]);
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-card"><i class="fas fa-utensils"></i><div class="number">${foods.length}</div><div class="label">ອາຫານທັງໝົດ</div></div>
+                    <div class="stat-card"><i class="fas fa-box"></i><div class="number">${products.length}</div><div class="label">ສິນຄ້າທັງໝົດ</div></div>
+                    <div class="stat-card"><i class="fas fa-users"></i><div class="number">${customers.length}</div><div class="label">ລູກຄ້າທັງໝົດ</div></div>
+                `;
+            } catch(e) { console.error(e); }
+        }
+
+        async function uploadImage(fileInputId, hiddenInputId, previewId) {
+            const file = document.getElementById(fileInputId).files[0];
+            if (!file) { alert('ກະລຸນາເລືອກຮູບພາບ'); return; }
+            const formData = new FormData();
+            formData.append('image', file);
+            try {
+                const res = await fetch('/api/upload', { method: 'POST', headers: { 'Authorization': `Bearer ${token}` }, body: formData });
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById(hiddenInputId).value = data.filename;
+                    if (previewId) {
+                        document.getElementById(previewId).innerHTML = `<img src="/uploads/${data.filename}" style="width:40px;height:40px;border-radius:5px;"> <span style="color:green">${data.filename}</span>`;
+                    }
+                    alert('ອັບໂຫຼດຮູບສຳເລັດ');
+                } else alert('ອັບໂຫຼດບໍ່ສຳເລັດ');
+            } catch(e) { alert(e.message); }
+        }
+
+        async function loadContent(page) {
+            currentPage = page; renderNavMenu();
+            const titles = { foods:'ອາຫານ', products:'ສິນຄ້າ', orders:'ສັ່ງຈອງ', customers:'ລູກຄ້າ', employees:'ພະນັກງານ', suppliers:'ຜູ້ສະໜອງ', zones:'ໂຊນ', tables:'ໂຕະ', 'product-types':'ປະເພດສິນຄ້າ', 'food-types':'ປະເພດອາຫານ', positions:'ສິດທິ', 'purchase-orders':'ສັ່ງຊື້', 'purchase-order-details':'ລາຍລະອຽດສັ່ງຊື້', 'order-food-details':'ລາຍລະອຽດອາຫານ', 'order-table-details':'ລາຍລະອຽດໂຕະ' };
+            document.getElementById('contentTitle').innerHTML = `<i class="fas fa-table"></i> ${titles[page] || page} ${currentUser.role === 'admin' ? '<button class="add-btn" onclick="openAddModal()"><i class="fas fa-plus"></i> ເພີ່ມຂໍ້ມູນ</button>' : ''}`;
+            try {
+                document.getElementById('contentBody').innerHTML = '<div class="loading"><i class="fas fa-spinner fa-pulse"></i> ກຳລັງໂຫຼດ...</div>';
+                const res = await fetch(apiEndpoints[page], { headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await res.json();
+                if (!data || data.length === 0) { document.getElementById('contentBody').innerHTML = '<p style="text-align:center; padding:40px;">📭 ຍັງບໍ່ມີຂໍ້ມູນ</p>'; return; }
+                const excludeFields = ['purchaseOrderDetails', 'orderFoodDetails', 'orderTableDetails', 'productType', 'foodType', 'position', 'zone', 'customer', 'employee', 'supplier'];
+                const cols = Object.keys(data[0]).filter(k => !excludeFields.includes(k));
+                let html = `<div class="table-wrapper"><table><thead><tr>`;
+                cols.forEach(c => html += `<th>${c}</th>`);
+                if (currentUser.role === 'admin') html += '<th>ຈັດການ</th>';
+                html += `</thead><tbody>`;
+                for (const item of data) {
+                    html += `<tr>`;
+                    for (const c of cols) {
+                        let val = item[c];
+                        if (c && c.includes('Date') && val) val = new Date(val).toLocaleDateString('lo-LA');
+                        if (val === null || val === undefined) val = '-';
+                        if ((c === 'image' || c === 'paymentReceipt') && val && val !== '-') {
+                            val = `<img src="/uploads/${val}" class="image-preview" onerror="this.src='https://placehold.co/50x50?text=No+Image'" style="width:50px;height:50px;object-fit:cover;">`;
+                        }
+                        if (typeof val === 'object') val = JSON.stringify(val);
+                        if (typeof val === 'string' && val.includes('<img')) {
+                            html += `<td>${val}</td>`;
+                        } else {
+                            html += `<td title="${val}">${val}</td>`;
+                        }
+                    }
+                    if (currentUser.role === 'admin') {
+                        html += `<td><button class="small-btn edit-btn" onclick="openEditModal('${page}','${item.id_pk}')"><i class="fas fa-edit"></i> ແກ້ໄຂ</button>
+                                <button class="small-btn delete-btn" onclick="deleteItem('${page}','${item.id_pk}')"><i class="fas fa-trash"></i> ລຶບ</button></td>`;
+                    }
+                    html += `</tr>`;
+                }
+                html += `</tbody></table></div>`;
+                document.getElementById('contentBody').innerHTML = html;
+                const si = document.getElementById('searchInput'); if (si) si.value = '';
+            } catch(e) { document.getElementById('contentBody').innerHTML = `<div class="error">❌ ເກີດຂໍ້ຜິດພາດ: ${e.message}</div>`; }
+        }
+
+        function searchItems() { const term = document.getElementById('searchInput').value.toLowerCase(); document.querySelectorAll('#contentBody tbody tr').forEach(row => { row.style.display = row.innerText.toLowerCase().includes(term) ? '' : 'none'; }); }
+        async function exportToPDF() { try { const res = await fetch(`/api/export/${currentPage}-pdf?token=${token}`, { headers: { 'Authorization': `Bearer ${token}` } }); if (res.ok) { const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `${currentPage}-report.pdf`; a.click(); URL.revokeObjectURL(url); } else alert('ສ້າງລາຍງານ PDF ບໍ່ສຳເລັດ'); } catch(e) { alert(e.message); } }
+
+        function getFieldConfig(page) {
+            const simple = [{ name: 'id_pk', label: 'ລະຫັດ (ອັດຕະໂນມັດ)', type: 'text', required: true, readonly: true }];
+            const configs = {
+                foods: [{ name: 'id_pk', label: 'ລະຫັດ (ອັດຕະໂນມັດ)', type: 'text', required: true, readonly: true }, { name: 'name', label: 'ຊື່ອາຫານ', type: 'text', required: true }, { name: 'price', label: 'ລາຄາ (ກີບ)', type: 'number', required: true }, { name: 'image', label: 'ຮູບພາບ', type: 'file', required: false }, { name: 'status', label: 'ສະຖານະ', type: 'select', options: ['active','inactive'], required: true }, { name: 'foodTypeId', label: 'ລະຫັດປະເພດອາຫານ', type: 'text', required: true }],
+                products: [{ name: 'id_pk', label: 'ລະຫັດ (ອັດຕະໂນມັດ)', type: 'text', required: true, readonly: true }, { name: 'name', label: 'ຊື່ສິນຄ້າ', type: 'text', required: true }, { name: 'quantity', label: 'ຈຳນວນ', type: 'number', required: true }, { name: 'importDate', label: 'ວັນທີນຳເຂົ້າ', type: 'date', required: true }, { name: 'price', label: 'ລາຄາ (ກີບ)', type: 'number', required: true }, { name: 'status', label: 'ສະຖານະ', type: 'select', options: ['active','inactive'], required: true }, { name: 'description', label: 'ລາຍລະອຽດ', type: 'text', required: false }, { name: 'image', label: 'ຮູບພາບ', type: 'file', required: false }, { name: 'productTypeId', label: 'ປະເພດສິນຄ້າ', type: 'text', required: true }],
+                customers: [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'name', label: 'ຊື່', type: 'text', required: true }, { name: 'surname', label: 'ນາມສະກຸນ', type: 'text', required: true }, { name: 'gender', label: 'ເພດ', type: 'select', options: ['ຊາຍ','ຍິງ','ອື່ນໆ'], required: true }, { name: 'tel', label: 'ເບີໂທ', type: 'text', required: true }, { name: 'address', label: 'ທີ່ຢູ່', type: 'text', required: true }, { name: 'image', label: 'ຮູບພາບ', type: 'file', required: false }, { name: 'email', label: 'ອີເມວ', type: 'email', required: false }, { name: 'password', label: 'ລະຫັດຜ່ານ', type: 'password', required: true }, { name: 'status', label: 'ສະຖານະ', type: 'select', options: ['active','inactive'], required: true }],
+                employees: [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'name', label: 'ຊື່', type: 'text', required: true }, { name: 'surname', label: 'ນາມສະກຸນ', type: 'text', required: true }, { name: 'gender', label: 'ເພດ', type: 'select', options: ['ຊາຍ','ຍິງ','ອື່ນໆ'], required: true }, { name: 'tel', label: 'ເບີໂທ', type: 'text', required: true }, { name: 'address', label: 'ທີ່ຢູ່', type: 'text', required: true }, { name: 'image', label: 'ຮູບພາບ', type: 'file', required: false }, { name: 'email', label: 'ອີເມວ', type: 'email', required: false }, { name: 'password', label: 'ລະຫັດຜ່ານ', type: 'password', required: true }, { name: 'birthDate', label: 'ວັນເກີດ', type: 'date', required: true }, { name: 'status', label: 'ສະຖານະ', type: 'select', options: ['active','inactive'], required: true }, { name: 'positionId', label: 'ລະຫັດສິດທິ', type: 'text', required: true }],
+                suppliers: [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'name', label: 'ຊື່', type: 'text', required: true }, { name: 'surname', label: 'ນາມສະກຸນ', type: 'text', required: true }, { name: 'gender', label: 'ເພດ', type: 'select', options: ['ຊາຍ','ຍິງ','ອື່ນໆ'], required: true }, { name: 'tel', label: 'ເບີໂທ', type: 'text', required: true }, { name: 'address', label: 'ທີ່ຢູ່', type: 'text', required: true }, { name: 'image', label: 'ຮູບພາບ', type: 'file', required: false }, { name: 'email', label: 'ອີເມວ', type: 'email', required: false }, { name: 'password', label: 'ລະຫັດຜ່ານ', type: 'password', required: true }, { name: 'status', label: 'ສະຖານະ', type: 'select', options: ['active','inactive'], required: true }],
+                zones: [{ name: 'id_pk', label: 'ລະຫັດ (ອັດຕະໂນມັດ)', type: 'text', required: true, readonly: true }, { name: 'name', label: 'ຊື່ໂຊນ', type: 'text', required: true }],
+                tables: [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'quantity', label: 'ຈຳນວນທີ່ນັ່ງ', type: 'number', required: true }, { name: 'status', label: 'ສະຖານະ (1=ຫວ່າງ,2=ບໍ່ຫວ່າງ)', type: 'number', required: true }, { name: 'zoneId', label: 'ລະຫັດໂຊນ', type: 'text', required: true }],
+                'product-types': [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'name', label: 'ຊື່ປະເພດ', type: 'text', required: true }],
+                'food-types': [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'name', label: 'ຊື່ປະເພດ', type: 'text', required: true }],
+                positions: [{ name: 'id_pk', label: 'ລະຫັດ', type: 'text', required: true }, { name: 'name', label: 'ຊື່ສິດທິ', type: 'text', required: true }, { name: 'meaning', label: 'ຄວາມໝາຍ', type: 'text', required: true }]
+            };
+            return configs[page] || simple;
+        }
+
+        async function openAddModal() { 
+            editingItem = null; 
+            currentFields = getFieldConfig(currentPage); 
+            
+            // ດຶງ ID ຕໍ່ໄປສຳລັບຕາຕະລາງທີ່ມີ auto ID
+            let nextId = null;
+            if (currentPage === 'zones' || currentPage === 'foods' || currentPage === 'products') {
+                nextId = await fetchNextId(currentPage);
+            }
+            
+            document.getElementById('modalTitle').innerText = '➕ ເພີ່ມຂໍ້ມູນໃໝ່'; 
+            document.getElementById('modalFields').innerHTML = currentFields.map(f => {
+                // ຖ້າເປັນຊ່ອງ id_pk ແລະມີ nextId, ສະແດງແບບ readonly
+                if (f.name === 'id_pk' && nextId && (currentPage === 'zones' || currentPage === 'foods' || currentPage === 'products')) {
+                    return `<div class="input-group"><label>${f.label}</label><input type="text" id="field_${f.name}" value="${nextId}" readonly style="background:#f0f0f0;"></div>`;
+                }
+                if (f.type === 'file') {
+                    const fieldId = `field_${f.name}`;
+                    const hiddenId = `field_${f.name}_name`;
+                    const previewId = `preview_${f.name}`;
+                    return `<div class="input-group"><label>${f.label}</label>
+                        <div class="image-upload">
+                            <input type="file" id="${fieldId}" accept="image/*">
+                            <button type="button" onclick="uploadImage('${fieldId}', '${hiddenId}', '${previewId}')">ອັບໂຫຼດ</button>
+                        </div>
+                        <input type="hidden" id="${hiddenId}">
+                        <div id="${previewId}" class="current-image"></div>
+                    </div>`;
+                } else if (f.type === 'select') {
+                    return `<div class="input-group"><label>${f.label}</label><select id="field_${f.name}">${f.options.map(o => `<option value="${o}">${o}</option>`).join('')}</select></div>`;
+                } else if (f.readonly) {
+                    return `<div class="input-group"><label>${f.label}</label><input type="${f.type}" id="field_${f.name}" readonly style="background:#f0f0f0;"></div>`;
+                } else {
+                    return `<div class="input-group"><label>${f.label}</label><input type="${f.type}" id="field_${f.name}"></div>`;
+                }
+            }).join(''); 
+            document.getElementById('modal').style.display = 'flex'; 
+        }
+        
+        async function openEditModal(page, id) { 
+            try { 
+                const res = await fetch(`${apiEndpoints[page]}/${id}`, { headers: { 'Authorization': `Bearer ${token}` } }); 
+                const item = await res.json(); 
+                editingItem = { page, id, data: item }; 
+                currentFields = getFieldConfig(page); 
+                document.getElementById('modalTitle').innerText = '✏️ ແກ້ໄຂຂໍ້ມູນ'; 
+                document.getElementById('modalFields').innerHTML = currentFields.map(f => {
+                    if (f.type === 'file') {
+                        const fieldId = `field_${f.name}`;
+                        const hiddenId = `field_${f.name}_name`;
+                        const previewId = `preview_${f.name}`;
+                        const currentVal = item[f.name] || '';
+                        return `<div class="input-group"><label>${f.label}</label>
+                            <div class="image-upload">
+                                <input type="file" id="${fieldId}" accept="image/*">
+                                <button type="button" onclick="uploadImage('${fieldId}', '${hiddenId}', '${previewId}')">ອັບໂຫຼດ</button>
+                            </div>
+                            <input type="hidden" id="${hiddenId}" value="${currentVal}">
+                            <div id="${previewId}" class="current-image">${currentVal ? `<img src="/uploads/${currentVal}" onerror="this.style.display='none'"> <span>${currentVal}</span>` : ''}</div>
+                        </div>`;
+                    } else if (f.type === 'select') {
+                        return `<div class="input-group"><label>${f.label}</label><select id="field_${f.name}">${f.options.map(o => `<option value="${o}" ${item[f.name] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></div>`;
+                    } else if (f.readonly) {
+                        return `<div class="input-group"><label>${f.label}</label><input type="${f.type}" id="field_${f.name}" value="${item[f.name] || ''}" readonly style="background:#f0f0f0;"></div>`;
+                    } else {
+                        return `<div class="input-group"><label>${f.label}</label><input type="${f.type}" id="field_${f.name}" value="${item[f.name] || ''}"></div>`;
+                    }
+                }).join(''); 
+                document.getElementById('modal').style.display = 'flex'; 
+            } catch(e) { alert('ເກີດຂໍ້ຜິດພາດ: ' + e.message); } 
+        }
+        
+        async function saveItem() { 
+            const data = {}; 
+            for (const f of currentFields) { 
+                let v; 
+                if (f.type === 'file') { 
+                    v = document.getElementById(`field_${f.name}_name`).value; 
+                } else { 
+                    v = document.getElementById(`field_${f.name}`).value; 
+                } 
+                // ຂ້າມການສົ່ງ id_pk ຖ້າເປັນຕາຕະລາງທີ່ມີ auto ID
+                if (f.name === 'id_pk' && (currentPage === 'zones' || currentPage === 'foods' || currentPage === 'products')) {
+                    continue;
+                }
+                if (f.required && !v) { 
+                    alert(`ກະລຸນາປ້ອນ ${f.label}`); 
+                    return; 
+                } 
+                data[f.name] = f.type === 'number' ? parseFloat(v) : v; 
+            } 
+            try { 
+                const endpoint = apiEndpoints[currentPage]; 
+                let res; 
+                if (editingItem) { 
+                    res = await fetch(`${endpoint}/${editingItem.id}`, { 
+                        method: 'PUT', 
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, 
+                        body: JSON.stringify(data) 
+                    }); 
+                } else { 
+                    res = await fetch(endpoint, { 
+                        method: 'POST', 
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, 
+                        body: JSON.stringify(data) 
+                    }); 
+                } 
+                if (res.ok) { 
+                    closeModal(); 
+                    await loadContent(currentPage); 
+                    await loadStats(); 
+                    alert(editingItem ? '✅ ແກ້ໄຂສຳເລັດ' : '✅ ເພີ່ມສຳເລັດ'); 
+                } else { 
+                    const err = await res.json(); 
+                    alert('❌ ບັນທຶກບໍ່ສຳເລັດ: ' + (err.error || err.message)); 
+                } 
+            } catch(e) { alert('❌ ເກີດຂໍ້ຜິດພາດ: ' + e.message); } 
+        }
+        
+        async function deleteItem(page, id) { if (!confirm('ທ່ານຕ້ອງການລຶບລາຍການນີ້ແທ້ບໍ?')) return; try { const res = await fetch(`${apiEndpoints[page]}/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } }); if (res.ok) { await loadContent(page); await loadStats(); alert('✅ ລຶບສຳເລັດ'); } else alert('❌ ລຶບບໍ່ສຳເລັດ'); } catch(e) { alert('❌ ເກີດຂໍ້ຜິດພາດ: ' + e.message); } }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; editingItem = null; }
+        function logout() { localStorage.clear(); token = null; currentUser = null; document.getElementById('authSection').style.display = 'flex'; document.getElementById('dashboardSection').style.display = 'none'; }
+        document.addEventListener('DOMContentLoaded', () => { const si = document.getElementById('searchInput'); if (si) si.addEventListener('keyup', searchItems); const savedToken = localStorage.getItem('token'); const savedUser = localStorage.getItem('user'); if (savedToken && savedUser) { token = savedToken; currentUser = JSON.parse(savedUser); showDashboard(); } });
+    </script>
+</body>
+</html>
